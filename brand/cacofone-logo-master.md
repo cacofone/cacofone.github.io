@@ -1,156 +1,143 @@
-# Cacofone logo: master specification
+# Cacofone logo: construction
 
-Status: **final** (approved by Sabastian, 2026-12-08).
-Master file: `cacofone-logo-master.svg` (the same SVG is embedded in full at the end of this document).
+A thick **C** (ring with a parallel slot on its left and an opening on its right) crossed by a stroked three-spike **wave**, the whole mark tilted 26.7° counter-clockwise like a ringed planet. Every dimension derives from the few primitives in §1. `cacofone-logo-gen.py` implements this document and reproduces the SVG in §8 byte for byte.
 
-![Cacofone logo](cacofone-logo-master.svg)
+Colour `#b4532a`, background transparent. Units are SVG user units.
 
-The mark is a thick orange **C** with a **three-spike signal wave** running through it. Everything is plain filled SVG paths (no strokes, filters or gradients), so it scales and recolours cleanly.
+## 1. Primitives
 
-## 1. Canvas and colour
-
-| Item | Value |
-|---|---|
-| viewBox | `0 -37 520 520` (square; 1 unit = 1 px at 520 px) |
-| Colour | `#b4532a` (single fill, `fill-rule="evenodd"`) |
-| Background | none (transparent) |
-| Wave baseline | `y = 222.5` |
-| Optical centre of the C | `(277.2, 222.5)` |
-
-All numbers below are in viewBox units.
-
-## 2. The C
-
-### 2.1 Ring
-The C is a custom-drawn geometric letterform, not a glyph from a typeface, so no font is needed to reproduce it. It is a circular ring, opened on the right and split on the left. Its edges are true circles to within drawing precision:
-
-| | Centre | Radius |
+| symbol | value | meaning |
 |---|---|---|
-| Outer edge | (277.2, 222.5) | R = 206.1 |
-| Inner edge | (277.1, 222.3) | r = 130.8 |
-| Ring thickness | | T = R − r ≈ 75.3 |
+| R | 206.1 | outer circle radius |
+| r | 130.8 | inner circle radius (r/R = 0.6347) |
+| p | 15.7 | wave pen = stroke width (p/R = 0.0762) |
+| θ | 26.7° | tilt, counter-clockwise |
+| O | (277.2, 222.5) | centre of the logo square |
+| D | 7.5 | shift of the artwork to the right of O |
+| α_o, α_i | 37.7°, 39.3° | polar angles of the opening's outer and inner corners |
 
-### 2.2 Left slot
-The ring is split at the left by a horizontal slot centred on the baseline, through which the wave's left tail passes. The slot is slightly wedge-shaped: about 40 high at the outer edge (y 202.5 to 242.6) and about 46 high at the inner edge (y 198.8 to 245.3). This splits the C into two paths, `c-upper` and `c-lower`, mirror images about y = 222.5.
+The logo square has side 2R = 412.2, centred on O, upright (not tilted): `viewBox="71.1 16.4 412.2 412.2"`.
 
-### 2.3 Right terminals
-The opening on the right is made by two straight cuts, nearly radial, mirrored about the baseline:
+## 2. Derived rules
 
-| Cut | From (outer) | To (inner) | Angle to horizontal |
+One unit of spacing, **the pen p, is used for every gap**:
+
+| symbol | formula | value | role |
 |---|---|---|---|
-| Upper | (424.3, 107.5) | (389.6, 131.8) | 35.0° |
-| Lower | (425.0, 337.0) | (389.9, 313.1) | 34.3° |
+| s | 1.5p | 23.55 | slot half-height. The wave (half-width p/2) sits in the slot with a clear gap s − p/2 = **p** on each side. |
+| A | r − 1.5p | 107.25 | height of the centre spike. Its round tip reaches A + p/2 = r − p, so the gap to the inner circle is **p**. |
+| B | 5A/8 | 67.03125 | height of the two side spikes (62.5 % of A) |
+| δ | 5 | | horizontal run of each steep stroke |
+| w | 56.5 | | horizontal run of each long stroke |
+| x0 | w + 1.5δ | 64 | half-width of the zigzag |
+| m | (A + B)/w | 3.0846 | slope of the long strokes |
+| t_L | (R − p/2 + D)/cos θ | 230.31 | left tail end distance from the origin |
+| t_R | (R − p/2 − D)/cos θ | 213.52 | right tail end distance from the origin |
 
-### 2.4 Terminal corners (derived from the wave bend)
-Each of the four terminal corners is rounded with one cubic Bézier whose shape is taken from the wave's bend (§3.5), scaled to **2/3**. The construction for one corner:
+## 3. Frame and transform
 
-1. Let `V` be the sharp corner where the cut meets the ring. Walk along the C outline from `V`:
-   - along the **cut** by `d_cut = 2/3 × 24.4 ≈ 16` (the steep side of the bend) to point `B`,
-   - along the **ring arc** by `d_arc = 2/3 × 40 ≈ 27` (the flat side of the bend) to point `A`.
-2. Take the edge tangents at `A` and `B`, and let `X` be the point where they intersect.
-3. Replace the corner with the cubic
-   `A → C1 = A + 0.675·(X − A) → C2 = B + 0.74·(X − B) → B`.
+Construct everything in a **local frame**: origin = centre of the circles, x to the right, y up. The mark is placed on the canvas with
 
-The handle ratios 0.74 (steep side) and 0.675 (flat side) are the bend's own ratios, so the corner has the same curvature profile as the wave: tight on the cut side, long and easing into the ring. Because the curve is tangent to both edges, it blends into the C without a visible joint.
+`transform="translate(O.x + D, O.y) rotate(−θ) scale(1 −1)"` = `translate(284.7 222.5) rotate(-26.7) scale(1 -1)`
 
-Resulting curves (as written in the SVG):
+`scale(1 −1)` flips y so the frame is y-up; `rotate(−θ)` in SVG's y-down canvas turns the drawing counter-clockwise by θ. The circles are centred on (O.x + D, O.y), D to the right of the square's centre. D is chosen so the C's rightmost point lands on the square's right side (§7).
 
-| Corner | A | C1 | C2 | B |
+## 4. The C
+
+The C is the ring between the circles |P| = R and |P| = r, with two cuts:
+
+- **Slot** on the left: the band |y| < s, x < 0 is removed. Its edges are the horizontal lines y = ±s, parallel, spacing 2s = 3p.
+- **Opening** on the right: the wedge is closed by a straight cut from the outer corner Vo = R(cos α_o, sin α_o) = (163.07, 126.04) to the inner corner Vi = r(cos α_i, sin α_i) = (101.22, 82.85) (upper half; the lower half mirrors y → −y). The cut is not radial: the polar angles differ by 1.6° (37.7° vs 39.3°), which leans the terminal slightly.
+
+The C is mirror-symmetric about y = 0 (the slot axis, which becomes the tilted axis of the mark).
+
+Slot corner points (upper half): Sso = (−√(R² − s²), s) = (−204.75, 23.55) on the outer circle, Ssi = (−√(r² − s²), s) = (−128.66, 23.55) on the inner circle.
+
+**Outline, upper half**, clockwise: Sso → outer arc (radius R) → Vo → cut → Vi → inner arc (radius r) → Ssi → slot edge → Sso. The lower half is the mirror image, with arc sweep flags flipped. Circles stay exact: arcs are true SVG `A` arcs of radius R and r.
+
+## 5. C corner curves
+
+Each of the four corners of a half (Sso, Vo, Vi, Ssi) is rounded by one cubic Bézier that is tangent to both edges (G1), so it blends into the arcs and lines without a kink.
+
+For a corner V between an incoming edge and an outgoing edge, with unit tangents tA (incoming) and tB (outgoing):
+
+1. Points A = point on the incoming edge a distance ρ_in **before** V; B = point on the outgoing edge a distance ρ_out **after** V (distance measured along the edge: arc length on circles).
+2. X = intersection of the tangent line at A (direction tA) with the tangent line at B (direction tB).
+3. Cubic from A to B with control points A + h_in(X − A) and B + h_out(X − B).
+
+h is the handle fraction: h = 0.5523 approximates a circular fillet for a right angle; the larger values below give a slightly fuller, "squircle" curve.
+
+| corner | ρ_in | ρ_out | h_in | h_out |
 |---|---|---|---|---|
-| Upper outer | 419.2, 76.9 | 432.3, 90.4 | 434.8, 99.6 | 424.3, 107.5 |
-| Upper inner | 389.6, 131.8 | 381.6, 137.7 | 371.9, 133.8 | 357.8, 121.4 |
-| Lower inner | 357.3, 323.3 | 371.3, 310.9 | 381.1, 307.1 | 389.9, 313.1 |
-| Lower outer | 425.0, 337.0 | 435.5, 344.1 | 432.9, 353.2 | 420.0, 367.0 |
+| slot–outer (Sso), slot–inner (Ssi) | 2.6 | 2.6 | 0.55 | 0.55 |
+| Vo (outer arc → cut) | 27 | 16 | 0.675 | 0.74 |
+| Vi (cut → inner arc) | 16 | 27 | 0.74 | 0.675 |
 
-(Rows run in path order, so for the upper inner and lower inner corners the cut point comes first.)
+The opening's corners carry the large radius on the arc side (27) and the small one on the cut side (16 ≈ p), so the terminal reads as one softly rounded end. The slot corners are nearly sharp (2.6) so the slot stays crisp.
 
-## 3. The wave
+## 6. The wave
 
-The wave is modelled as a physical stroke: a pen of constant width drawing parallel up-strokes and parallel down-strokes, with three spikes up and three spikes down.
+One open path, stroked with pen p, round caps and round joins, **point-symmetric about the origin**: (x, y) → (−x, −y) maps the path onto itself.
 
-### 3.1 Baseline and amplitude
-- Baseline: `y0 = 222.5`.
-- Full amplitude on the stroke centreline: `A ≈ 89` (outer edge of the tallest spike at 97 from the baseline).
-- Spike heights follow **75% · 100% · 75%** of A, both above and below the baseline:
+### 6.1 Zigzag
 
-| Spike | Centreline x | Height | Outer-edge y |
-|---|---|---|---|
-| Up 1 | 217.3 | 0.75 A | 148.6 |
-| Down 1 | 220.9 | 0.75 A | 296.5 |
-| Up 2 | 277.5 | 1.00 A | 125.4 |
-| Down 2 | 282.8 | 1.00 A | 319.6 |
-| Up 3 | 339.3 | 0.75 A | 148.5 |
-| Down 3 | 343.4 | 0.75 A | 296.4 |
+Vertices: V0 (−64, B), V1 (−59, −B), V2 (−2.5, A), V3 (2.5, −A), V4 (59, B), V5 (64, −B).
 
-### 3.2 Stroke slopes (constant)
-- **Up-strokes** (trough to peak, left to right): `dy/dx = 2.842`, which is **70.6°** from horizontal. All four up-strokes are parallel.
-- **Down-strokes** (peak to trough): `dy/dx ≈ 37`, which is **88.5°** (almost vertical, leaning slightly right). All three down-strokes are parallel.
+Strokes alternate between steep drops (run δ = 5, V0→V1, V2→V3, V4→V5, falling 2B or 2A) and long rises (run w = 56.5: V1→V2, V3→V4 rising to a spike, slope m). Spike heights are B, A, B (side, centre, side).
 
-### 3.3 Width from height
-Because the slopes are fixed, each stroke's horizontal run follows from the height it has to cover:
+**As a function.** For |x| ≤ 64 the zigzag is
 
-`run = Δh / slope`
+y = a·x + k1·(|x + 59| − |x − 59|) − k2·(|x + 2.5| − |x − 2.5|)
 
-For example, from Down 1 (−0.75 A) to Up 2 (+1.00 A) the rise is 1.75 A ≈ 156, so the up-stroke runs 156 / 2.842 ≈ 55, while the down-strokes run only Δh / 37 ≈ 4 to 5. That gives a spike pitch of about 60 to 62, set by the heights rather than chosen freely.
+with a = −2B/δ = −26.8125, k1 = (m − a)/2 = 14.9486, k2 = (m + 2A/δ)/2 = 22.9923. It passes exactly through all six vertices (y(−64) = B, y(−59) = −B, y(−2.5) = A, y(2.5) = −A, y(59) = B, y(64) = −B). Outside |x| ≤ 64 the wave is the end bends and tails of §6.2.
 
-### 3.4 Stroke width and peaks
-- Pen width (perpendicular): **w = 15.7** (half-width **h₀ = 7.86**) through the spikes and both joints.
-- Peaks and troughs: the **outer** side of each turn is rounded with a radius of about w/2 ≈ 8 (a slightly rounded tip). The **inner** side stays sharp, as it would with a real pen.
+### 6.2 Ends
 
-### 3.5 Joints (flat line into the first and last stroke)
-The corner where the flat line meets the spikes is a smooth bend. Its **centreline** on the right is the cubic Bézier:
+Each end leaves the zigzag, bends smoothly, and runs flat on the axis y = 0.
 
-`P0 (357.4, 251.8) → P1 (363.8, 233.3) → P2 (382.8, 222.5) → P3 (401.6, 222.5)`
+Right end: from V5 the stroke continues up the long-stroke slope m to
+P0 = V5 + u·(1, m), u = (B − 2p)/m → P0 = (75.55, −2p) = (75.55, −31.4).
+Then one cubic Bézier P0, P1, P2, P3 with
+P1 = (P0.x + (2p − 0.7p)/m, −0.7p) = (82.17, −10.99),
+P2 = (P1.x + 1.25p, 0) = (101.79, 0),
+P3 = (P2.x + 1.25p, 0) = (121.42, 0).
+The curve starts along slope m (tangent-continuous with the long stroke, since P0→P1 has slope m) and arrives horizontal (P2→P3 is horizontal), so it merges with the tail without a corner. Then a straight line to (t_R, 0).
 
-- P0 → P1 has length 19.5 along the up-stroke direction (70.6°), so the bend leaves the stroke tangentially.
-- P2 → P3 has length 18.8 and is horizontal, so the bend lands on the baseline tangentially.
-- The outline is the centreline offset by ±h₀ along its normal, so the pen width is exactly 15.7 through the whole bend. Offsets of a Bézier are not Béziers, so the SVG stores each offset edge as 6 cubic pieces, tangent-continuous, within 0.004 of the true offset.
-- The offset edges start exactly on the up-stroke's edge lines: the lower edge at (364.81, 254.41) and the upper edge at the inner corner of the last trough, (349.99, 249.19).
+Left end: the point reflection of the right end. The curve is mirrored through O and the straight tail runs from (−121.42, 0) to (−t_L, 0).
 
-The left joint is the same construction rotated 180° about **(279.95, 222.5)**. The whole wave is point-symmetric about that point, apart from the tail lengths (§3.6).
+Path (local frame):
+`M-t_L 0 H-121.42 C(−P2)(−P1)(−P0) L V0 … V5 L P0 C P1 P2 P3 H t_R`
 
-The C corners in §2.4 use the bend's proportions as a steep run to flat run of 24.4 : 40, with handles at 0.74 and 0.675 of each run.
+### 6.3 Tail lengths
 
-### 3.6 Tails: critically damped taper
-Each tail fades out like a critically damped system: the fastest decay that doesn't overshoot, like a speaker cone coming to rest. The tail centreline is the baseline y = 222.5. Measured along the tail from the end of the joint (s = 0) to the tail end (s = 1), the half-width is:
+Left tail from P3: t_L − 121.42 = 108.89. Right tail from P3: t_R − 121.42 = 92.10. Their difference comes from the alignment rules in §7.
 
-```
-E(s)  = (1 + s/τ) · e^(−s/τ)                    τ = 0.3
-g(s)  = (E(s) − E(1)) / (1 − E(1))             normalised: g(0) = 1, g(1) = 0,  E(1) = 0.15459
-h(s)  = h_e + (h₀ − h_e) · g(s)                h₀ = 7.86 (pen), h_e = 3.5 (end)
-edges:  y = 222.5 ± h(s)
-```
+## 7. Alignment and tilt
 
-Properties:
-- **g′(0) = 0:** the tail leaves the joint perfectly flat, so there is no kink where the bend ends.
-- **g is monotone:** the width only ever decreases, with no wobble or bulge.
-- It thins quickest at s = τ (30% along), then settles exponentially towards the end width.
-- End width: 2·h_e = **7** on both tails.
+**Tilt.** θ = 26.7° counter-clockwise. The long strokes have direction atan(m) = 72.0° in the local frame, i.e. 98.7° on screen (8.7° from vertical); the steep drops lean by atan(δ/2B) ≈ 2° more.
 
-| Tail | From (s = 0) | To (s = 1) | Length |
-|---|---|---|---|
-| Right | x = 401.6 | x = 505.0 | 103.4 |
-| Left | x = 158.3 | x = 15.0 | 143.3 (longer, because it passes through the slot in the C) |
+**Constraints that fix D, t_L, t_R** (all in screen coordinates relative to the square):
 
-**End cap.** The decay is not perfectly flat at s = 1 (the edge slope is 0.020 on the right and 0.014 on the left, about 1°). So the cap is a circular arc that is **tangent to both edges**, not a plain semicircle: its radius is r = h_e·√(1 + m²) = 3.5007 on the right and 3.5004 on the left, and it is centred on the baseline. The outline therefore has no corner anywhere along the tail.
+1. Circle top and bottom are tangent to the square's top and bottom (the circle's vertical extent 2R equals the square).
+2. The C's rightmost point (the lower terminal's outer corner after tilt) lies on the square's right side. The C extends to x = 404.7 of 412.2 when centred, so D = 412.2 − 404.7 = 7.5.
+3. The left wave tip's round cap touches the square's left side: the tail end sits p/2 inside, at screen x = −(R − p/2) from O, so t_L cos θ − D = R − p/2 ⇒ t_L = (R − p/2 + D)/cos θ.
+4. The right wave tip's round cap touches the square's right side: t_R cos θ + D = R − p/2 ⇒ t_R = (R − p/2 − D)/cos θ.
 
-**In the SVG** each tail edge is 8 cubic pieces (Hermite: end points and slopes taken from h(s) exactly), within 0.001 of the formula.
-
-## 4. Rules for derived assets
-- Treat `cacofone-logo-master.svg` as the source. Copy its path data **unchanged**. Do not redraw it or convert curves to points, because that roughens the tails and corners.
-- Recolour by changing the single `fill`. Keep `fill-rule="evenodd"`.
-- For small sizes (favicon, 16 to 32 px), render from the master and do not simplify the paths.
-
-## 5. Master SVG (full source)
+## 8. SVG
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -37 520 520" width="520" height="520">
-  <title>Cacofone logo (master)</title>
-  <!-- Units: 1 unit = 1 px at 520 px. Wave baseline y = 222.5. Colour #b4532a. See cacofone-logo-master.md -->
-  <g id="cacofone-logo" fill="#b4532a" fill-rule="evenodd">
-    <path id="c-upper" d="M74.0 201.5L74.1 198.5L75.1 190.5L77.1 179.5L78.0 175.5L82.3 159.5L87.2 145.5L93.5 131.5L101.3 116.5L104.3 111.5L111.1 101.5L120.3 89.5L124.5 84.6L132.0 76.5L140.5 68.3L148.5 61.4L153.5 57.3L160.5 52.2L167.5 47.5L177.5 41.4L185.5 37.1L193.5 33.3L200.5 30.2L205.5 28.2L213.5 25.5L220.5 23.3L224.5 22.1L232.5 20.3L242.5 18.3L250.5 17.0L257.5 16.2L262.5 15.9L278.5 15.5L292.5 16.1L301.5 17.1L307.5 18.1L318.5 20.2L322.5 21.1L330.5 23.2L340.5 26.3L346.5 28.5L353.5 31.3L365.5 37.1L369.5 39.2L378.5 44.2L383.5 47.5L395.5 56.0L407.3 65.5L415.9 73.5L419.2 76.9C432.3 90.4 434.8 99.6 424.3 107.5L423.5 108.1L390.5 131.2L389.6 131.8C381.6 137.7 371.9 133.8 357.8 121.4L356.5 120.3L348.5 114.1L343.2 110.5L330.5 103.2L324.5 100.4L315.5 97.0L306.5 94.4L296.5 92.3L288.5 91.2L279.5 90.7L271.5 90.8L262.5 91.3L255.5 92.2L250.5 93.1L241.5 95.2L232.5 98.2L224.5 101.5L218.5 104.3L209.0 109.5L200.5 115.4L193.5 121.1L185.7 128.5L179.5 135.1L174.4 141.5L170.3 147.5L164.3 157.5L161.2 163.5L158.0 170.5L155.4 177.5L152.4 187.5L150.5 196.5L150.2 197.5L149.5 198.5L148.5 198.8L147.5 198.9L76.5 202.4L75.5 202.5L74.5 202.2L74.0 201.5Z"/>
-    <path id="c-lower" d="M73.9 243.5L74.5 242.8L76.5 242.6L130.5 244.8L147.5 245.3L148.5 245.3L149.5 245.7L150.1 246.5L150.4 247.5L151.4 252.5L154.3 263.5L157.2 271.5L160.1 278.5L163.1 284.5L169.5 295.4L175.3 303.5L179.3 308.5L181.5 311.0L188.7 318.5L193.0 322.5L199.5 327.9L207.5 333.6L219.5 340.6L225.5 343.5L233.5 346.8L238.5 348.6L242.5 349.7L251.5 351.9L263.5 353.6L271.5 354.2L279.5 354.2L290.5 353.3L299.5 352.1L305.5 350.7L315.5 347.7L325.5 343.6L333.5 339.6L340.5 335.6L347.5 331.0L355.5 324.9L357.3 323.3C371.3 310.9 381.1 307.1 389.9 313.1L409.5 326.6L425.0 337.0C435.5 344.1 432.9 353.2 420.0 367.0L419.5 367.5L413.5 373.5L409.3 377.5L404.5 381.6L396.0 388.5L391.5 391.9L384.5 396.7L378.5 400.6L363.5 408.9L348.5 415.8L338.4 419.5L331.5 421.8L324.5 423.7L310.5 426.9L304.5 427.8L296.5 428.8L285.5 429.8L280.5 430.0L273.5 430.0L266.5 429.7L257.5 429.0L247.5 427.9L242.5 427.1L234.5 425.6L230.5 424.7L219.5 421.7L210.5 418.8L202.5 415.8L189.5 409.9L177.5 403.6L166.5 396.7L156.5 389.7L152.5 386.7L141.7 377.5L135.3 371.5L128.5 364.5L120.5 355.3L114.4 347.5L109.3 340.5L99.3 324.5L95.4 317.5L93.4 313.5L87.4 299.5L82.2 285.5L80.4 279.5L78.4 271.5L75.0 254.5L74.2 248.5L73.8 244.5L73.9 243.5Z"/>
-    <path id="wave" d="M209.91 195.81L212.4 285.1L212.7 288.5L213.3 290.7L214.1 292.4L215.2 293.9L216.2 294.8L217.5 295.6L218.9 296.2L220.9 296.5L222.4 296.4L223.7 296.1L225.1 295.5L226.7 294.4L228.0 293.0L229.2 291.1L230.2 288.8L270.3 174.6L270.5 174.5L270.6 174.5L274.4 310.0L274.7 312.0L275.1 313.8L275.9 315.5L276.9 316.8L278.1 318.0L279.5 318.8L281.3 319.4L282.8 319.6L284.2 319.5L285.8 319.2L287.2 318.5L288.6 317.5L289.9 316.1L290.5 315.3L291.8 312.7L332.3 197.6L332.5 197.6L332.6 197.8L334.9 285.1L335.1 287.6L335.4 289.4L335.8 290.7L336.6 292.4L337.5 293.7L338.7 294.8L340.1 295.6L341.4 296.2L343.0 296.4L344.5 296.4L346.2 296.1L348.0 295.3L349.7 293.9L350.7 292.8L351.5 291.4L353.0 288.0L364.81 254.41C365.67 251.98 366.80 249.68 368.21 247.53C369.59 245.39 371.22 243.44 373.04 241.66C374.89 239.86 376.92 238.27 379.10 236.88C381.32 235.47 383.66 234.29 386.10 233.32C388.58 232.35 391.11 231.61 393.73 231.11C396.33 230.61 398.95 230.36 401.60 230.36C405.91 230.36 410.22 230.22 414.53 230.02C418.83 229.82 423.14 229.57 427.45 229.31C431.76 229.05 436.07 228.78 440.38 228.53C444.68 228.27 448.99 228.03 453.30 227.80C457.61 227.57 461.92 227.37 466.23 227.18C470.53 227.00 474.84 226.83 479.15 226.68C483.46 226.54 487.77 226.41 492.07 226.30C496.38 226.18 500.69 226.09 505.00 226.00A3.501 3.501 0 1 0 505.00 219.00C500.69 218.91 496.38 218.82 492.07 218.70C487.77 218.59 483.46 218.46 479.15 218.32C474.84 218.17 470.53 218.00 466.23 217.82C461.92 217.63 457.61 217.43 453.30 217.20C448.99 216.97 444.68 216.73 440.38 216.47C436.07 216.22 431.76 215.95 427.45 215.69C423.14 215.43 418.83 215.18 414.53 214.98C410.22 214.78 405.91 214.64 401.60 214.64C397.96 214.64 394.35 214.99 390.77 215.67C387.20 216.36 383.73 217.36 380.34 218.70C376.95 220.03 373.73 221.67 370.65 223.62C367.57 225.59 364.70 227.84 362.08 230.40C359.41 232.99 357.05 235.84 355.03 238.96C352.94 242.16 351.25 245.59 349.99 249.19L347.6 159.9L347.3 156.9L346.8 154.6L346.2 153.0L345.0 151.3L343.8 150.2L342.2 149.3L340.6 148.7L339.1 148.5L337.5 148.6L336.1 149.0L334.9 149.5L332.9 150.9L331.4 152.9L330.0 155.7L289.7 270.4L289.4 270.5L289.3 270.4L285.6 135.0L285.3 133.0L284.9 131.2L284.1 129.5L283.1 128.2L281.9 127.0L280.5 126.2L278.7 125.6L277.2 125.4L275.8 125.5L274.2 125.8L272.8 126.5L271.4 127.5L270.1 128.9L269.5 129.7L268.2 132.3L227.7 247.4L227.5 247.4L227.4 247.2L225.1 159.9L224.9 157.4L224.6 155.6L224.2 154.3L223.4 152.6L222.5 151.3L221.3 150.2L219.9 149.4L218.6 148.8L217.0 148.6L215.5 148.6L213.8 148.9L212.0 149.7L210.3 151.1L209.3 152.2L208.5 153.6L207.0 157.0L195.09 190.59C194.23 193.02 193.10 195.32 191.69 197.47C190.31 199.61 188.68 201.56 186.86 203.34C185.01 205.14 182.98 206.73 180.80 208.12C178.58 209.53 176.24 210.71 173.80 211.68C171.32 212.65 168.79 213.39 166.17 213.89C163.57 214.39 160.95 214.64 158.30 214.64C152.33 214.64 146.36 214.78 140.39 214.98C134.42 215.18 128.45 215.43 122.47 215.69C116.50 215.95 110.53 216.22 104.56 216.47C98.59 216.73 92.62 216.97 86.65 217.20C80.68 217.43 74.71 217.63 68.74 217.82C62.77 218.00 56.80 218.17 50.82 218.32C44.85 218.46 38.88 218.59 32.91 218.70C26.94 218.82 20.97 218.91 15.00 219.00A3.500 3.500 0 1 0 15.00 226.00C20.97 226.09 26.94 226.18 32.91 226.30C38.88 226.41 44.85 226.54 50.82 226.68C56.80 226.83 62.77 227.00 68.74 227.18C74.71 227.37 80.68 227.57 86.65 227.80C92.62 228.03 98.59 228.27 104.56 228.53C110.53 228.78 116.50 229.05 122.47 229.31C128.45 229.57 134.42 229.82 140.39 230.02C146.36 230.22 152.33 230.36 158.30 230.36C161.94 230.36 165.55 230.01 169.13 229.33C172.70 228.64 176.17 227.64 179.56 226.30C182.95 224.97 186.17 223.33 189.25 221.38C192.33 219.41 195.20 217.16 197.82 214.60C200.49 212.01 202.85 209.16 204.87 206.04C206.96 202.84 208.65 199.41 209.91 195.81Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="71.1 16.4 412.2 412.2">
+<g transform="translate(284.7 222.5) rotate(-26.7) scale(1 -1)">
+<path fill="#b4532a" d="M-204.44 26.13A206.1 206.1 0 0 0 145.21 146.26C158.26 133.3 160.75 124.41 149.95 116.88L114.34 92.01C106.38 86.45 96.6 90.13 82.09 101.83A130.8 130.8 0 0 1 -128.17 26.1C-128.45 24.7 -129.85 23.55 -131.26 23.55L-202.15 23.55C-203.59 23.55 -204.62 24.71 -204.44 26.13ZM-204.44 -26.13A206.1 206.1 0 0 1 145.21 -146.26C158.26 -133.3 160.75 -124.41 149.95 -116.88L114.34 -92.01C106.38 -86.45 96.6 -90.13 82.09 -101.83A130.8 130.8 0 0 0 -128.17 -26.1C-128.45 -24.7 -129.85 -23.55 -131.26 -23.55L-202.15 -23.55C-203.59 -23.55 -204.62 -24.71 -204.44 -26.13Z"/>
+<path fill="none" stroke="#b4532a" stroke-width="15.7" stroke-linecap="round" stroke-linejoin="round" d="M-230.31 0H-121.42C-101.79 0 -82.17 10.99 -75.55 31.4L-64 67.03L-59 -67.03L-2.5 107.25L2.5 -107.25L59 67.03L64 -67.03L75.55 -31.4C82.17 -10.99 101.79 0 121.42 0H213.52"/>
+</g>
 </svg>
 ```
+
+## 9. Rebuild checklist
+
+1. Place primitives (§1), derive (§2).
+2. Draw the C halves with exact arcs and the four cubic fillets (§4, §5); mirror for the lower half.
+3. Draw the wave centreline (§6) with stroke p, round caps and joins.
+4. Wrap in the transform of §3; set the viewBox to the square (§1).
+5. Check: gap between wave and slot edge = p; centre-spike tip to inner circle = p; wave tips and C touch the square sides.
