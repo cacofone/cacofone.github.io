@@ -1,3 +1,12 @@
+/* Plus Jakarta Sans SemiBold (SIL Open Font License 1.1), served from this site: no font
+   service is contacted. Only the wordmark uses it. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/plus-jakarta-sans-600.woff2") format("woff2");
+}
 :root {
   --bg: #fbf7f2;
   --surface: #ffffff;
@@ -67,6 +76,12 @@ a:hover { text-decoration-thickness: 2px; }
   letter-spacing: 0.01em;
 }
 .brand .logo { width: 34px; height: 34px; color: var(--accent); }
+.wordmark {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+}
 .site-nav { display: flex; gap: 20px; font-size: 0.95rem; }
 .site-nav a { color: var(--muted); text-decoration: none; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--text); }
@@ -78,7 +93,6 @@ a:hover { text-decoration-thickness: 2px; }
   font-size: clamp(2.2rem, 6vw, 3.4rem);
   line-height: 1.1;
   margin: 16px 0 12px;
-  letter-spacing: -0.02em;
 }
 .hero p.lead {
   font-size: 1.2rem;
