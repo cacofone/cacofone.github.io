@@ -1,36 +1,50 @@
 ---
 layout: default
 title: "Cacofone Streamer"
-description: "Cacofone Streamer plays music from your home media server to speakers and receivers on your network, using DLNA and UPnP."
+description: "Cacofone Streamer plays lossless internet radio on DLNA / UPnP network speakers and amplifiers, in the station's own quality."
 ---
     <div class="wrap">
       <section class="hero">
         <svg class="logo" viewBox="71.1 16.4 412.2 412.2" aria-hidden="true"><use href="/assets/logo.svg#mark"></use></svg>
         <h1>Cacofone Streamer</h1>
-        <p class="lead">Your music library, playing on any speaker in the house. A DLNA &amp; UPnP music player.</p>
+        <p class="lead">Hi-res internet radio for your DLNA / UPnP speakers and amplifiers. Pick a station on your phone or computer, and it plays on the device in your living room.</p>
         <p><span class="badge">In development</span></p>
       </section>
 
       <section>
-        <h2>What it will do</h2>
+        <h2>What it does</h2>
         <ul class="features">
           <li>
-            <h3>Finds your devices</h3>
-            <p>Discovers media servers and players on your home network automatically.</p>
+            <h3>Finds your DLNA / UPnP devices</h3>
+            <p>Looks for network speakers, streaming amplifiers and AV receivers that support DLNA / UPnP AV (a <em>MediaRenderer</em>) on your home network. Devices that only work through Bluetooth, AirPlay or Chromecast do not show up.</p>
           </li>
           <li>
-            <h3>Browses your library</h3>
-            <p>Look through the albums, artists and playlists on your media server.</p>
+            <h3>Lossless radio stations</h3>
+            <p>Comes with a hand-picked playlist of more than 120 stations that stream FLAC, many of them in CD quality or better, up to 24-bit / 192 kHz. You can use any M3U playlist of your own.</p>
           </li>
           <li>
-            <h3>Plays anywhere</h3>
-            <p>Send music to network speakers, AV receivers and other DLNA players.</p>
+            <h3>Plays in the station's own quality</h3>
+            <p>If your device can play the stream itself, it fetches it directly. Otherwise Streamer decodes it and sends it on without resampling, at the sample rate and bit depth of the station.</p>
+          </li>
+          <li>
+            <h3>Station, logo and song</h3>
+            <p>Your device is told the station name and logo, and the song titles when the station sends them. Switching station can be gapless on devices that allow it.</p>
+          </li>
+          <li>
+            <h3>Check what a station really sends</h3>
+            <p>Reads the real stream of each station and reports its container, bit depth, sample rate and whether it names its songs, instead of trusting the label.</p>
           </li>
           <li>
             <h3>Private by design</h3>
             <p>Works on your local network. No account, no ads, no tracking.</p>
           </li>
         </ul>
+      </section>
+
+      <section>
+        <h2>Where it runs</h2>
+        <p>Today Streamer is a command line tool, a terminal app and a web page you open in a browser, on Linux, macOS and Windows. The web page also works on a phone on the same network. Apps for Android, iOS, macOS, Windows and Linux are planned.</p>
+        <p>Some devices need the music to pass through the computer running Streamer, which then has to stay on while it plays. Devices that can fetch the stream themselves do not.</p>
       </section>
 
       <section>
